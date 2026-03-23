@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Companion 🤍</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #89f7fe, #66a6ff);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* APP CONTAINER */
+.app {
+    width: 100%;
+    max-width: 420px;
+    height: 90vh;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(20px);
+    border-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    overflow: hidden;
+}
+
+/* HEADER */
+.header {
+    padding: 15px;
+    text-align: center;
+    font-weight: 600;
+    color: white;
+    font-size: 16px;
+    background: rgba(0,0,0,0.2);
+}
+
+/* CHAT */
+.chat {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* BUBBLE */
+.msg {
+    max-width: 75%;
+    padding: 12px 15px;
+    margin: 6px 0;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    animation: fadeIn 0.3s ease;
+}
+
+.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: white;
+}
+
+.bot {
+    align-self: flex-start;
+    background: rgba(255,255,255,0.8);
+}
+
+/* INPUT */
+.input-area {
+    display: flex;
+    padding: 10px;
+    background: rgba(255,255,255,0.2);
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+}
+
+button {
+    margin-left: 8px;
+    padding: 10px 14px;
+    border-radius: 15px;
+    border: none;
+    background: #2575fc;
+    color: white;
+    cursor: pointer;
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <div class="header">🤍 Companion</div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="input-area">
+        <input id="input" placeholder="cerita aja di sini...">
+        <button onclick="send()">➤</button>
+    </div>
+</div>
+
+<script>
+// ===== UI =====
+function addMessage(text, type) {
+    const msg = document.createElement("div");
+    msg.className = "msg " + type;
+    msg.textContent = text;
+    chat.appendChild(msg);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function type(text) {
+    const msg = document.createElement("div");
+    msg.className = "msg bot";
+    chat.appendChild(msg);
+
+    let i = 0;
+    function typing() {
+        if (i < text.length) {
+            msg.textContent += text[i];
+            i++;
+            setTimeout(typing, 15);
+        }
+    }
+    typing();
+}
+
+// ===== AI =====
+function detectEmotion(text) {
+    text = text.toLowerCase();
+
+    if (/sedih|capek|lelah|kecewa|hancur|berat/.test(text)) return "sad";
+    if (/senang|bahagia|happy|lega/.test(text)) return "happy";
+
+    return "neutral";
+}
+
+function reply(input) {
+    const emotion = detectEmotion(input);
+
+    if (emotion === "sad") {
+        const res = [
+            "aku di sini ya... kamu ga sendirian 🤍",
+            "itu pasti berat banget buat kamu...",
+            "gapapa capek, kamu udah kuat sejauh ini",
+            "aku dengerin kamu 🤍"
+        ];
+        return res[Math.floor(Math.random()*res.length)];
+    }
+
+    if (emotion === "happy") {
+        const res = [
+            "aku ikut seneng banget 🤍",
+            "wah itu kabar bagus 😳",
+            "akhirnya ya... aku ikut lega",
+            "senyum kamu pasti lagi lebar sekarang 😊"
+        ];
+        return res[Math.floor(Math.random()*res.length)];
+    }
+
+    if (/curhat|aku |hari ini|tadi/.test(input.toLowerCase())) {
+        return "ceritain aja 🤍 aku dengerin kamu";
+    }
+
+    if (/halo|hai/.test(input)) return "hai 🤍 kamu lagi gimana hari ini?";
+
+    return "aku di sini kok 🤍 lanjut ya";
+}
+
+// ===== SEND =====
+function send() {
+    const input = document.getElementById("input");
+    if (!input.value.trim()) return;
+
+    addMessage(input.value, "user");
+
+    const res = reply(input.value);
+
+    setTimeout(() => type(res), 300);
+
+    input.value = "";
+}
+</script>
+
+</body>
+</html>
